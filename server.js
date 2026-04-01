@@ -211,7 +211,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, function() {
+server.listen(PORT, '0.0.0.0', function() {
   console.log('Node.js Test Server running on port ' + PORT);
   console.log('  http://localhost:' + PORT);
   console.log('  API: http://localhost:' + PORT + '/api/tests');
