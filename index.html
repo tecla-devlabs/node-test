@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Node Test - Hostinger</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    h1 { font-size: 2em; margin-bottom: 10px; color: #38bdf8; }
+    .subtitle { color: #64748b; margin-bottom: 30px; font-size: 1.1em; }
+    .status { 
+      background: #065f46; 
+      color: #6ee7b7; 
+      padding: 15px 30px; 
+      border-radius: 10px; 
+      font-size: 1.2em;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+    .info { color: #94a3b8; font-size: 0.95em; line-height: 1.8; }
+    .info span { color: #38bdf8; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      background: #3b82f6;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      margin-top: 20px;
+    }
+    .github {
+      margin-top: 25px;
+      color: #475569;
+      font-size: 0.85em;
+    }
+    .github a { color: #38bdf8; text-decoration: none; }
+    .github a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🚀 Deploy OK!</h1>
+    <p class="subtitle">Página estática funcionando no Hostinger</p>
+    
+    <div class="status">✅ Site no ar</div>
+    
+    <div class="info">
+      <p>Repositório: <span>tecla-devlabs/node-test</span></p>
+      <p>Deploy: <span>GitHub Pages</span></p>
+      <p>Data: <span id="date"></span></p>
+    </div>
+    
+    <div class="badge">HTML + CSS</div>
+    
+    <p class="github">
+      <a href="https://github.com/tecla-devlabs/node-test" target="_blank">Ver no GitHub →</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById('date').textContent = new Date().toLocaleString('pt-BR');
+  </script>
+</body>
+</html>
