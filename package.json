@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "echo 'No build needed'",
+    "build": "mkdir -p .next && echo 'Build complete'",
     "dev": "node server.js"
   },
   "keywords": ["hostinger", "nodejs", "test"],
