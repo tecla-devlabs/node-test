@@ -43,8 +43,7 @@ const tests = {
           writable: true,
           readable: true,
           cwd: process.cwd(),
-          __dirname: __dirname,
-          diskSpace: fs.statSync('/').size
+          __dirname: __dirname
         }
       };
     } catch (e) {
@@ -136,37 +135,39 @@ const tests = {
 
   sslTls: async () => {
     try {
-      const response = await fetch('https://www.google.com');
-      return {
-        name: 'SSL/TLS',
-        status: 'pass',
-        data: {
-          httpsWorking: true,
-          statusCode: response.status
-        }
-      };
+      const https = require('https');
+      return new Promise((resolve) => {
+        const req = https.get('https://www.google.com', (res) => {
+          resolve({
+            name: 'SSL/TLS',
+            status: 'pass',
+            data: {
+              httpsWorking: true,
+              statusCode: res.statusCode,
+              protocol: res.socket.getProtocol()
+            }
+          });
+        });
+        req.on('error', (e) => {
+          resolve({
+            name: 'SSL/TLS',
+            status: 'fail',
+            error: e.message
+          });
+        });
+        req.setTimeout(5000, () => {
+          req.destroy();
+          resolve({
+            name: 'SSL/TLS',
+            status: 'fail',
+            error: 'Timeout after 5s'
+          });
+        });
+      });
     } catch (e) {
       return {
         name: 'SSL/TLS',
         status: 'fail',
-        error: e.message
-      };
-    }
-  },
-
-  websocket: () => {
-    try {
-      const WebSocket = require('ws');
-      return {
-        name: 'WebSocket Support',
-        status: 'pass',
-        data: { wsModuleAvailable: true }
-      };
-    } catch (e) {
-      return {
-        name: 'WebSocket Support',
-        status: 'warn',
-        note: 'ws module not installed (optional)',
         error: e.message
       };
     }
@@ -178,13 +179,40 @@ const tests = {
     data: {
       hostname: os.hostname(),
       type: os.type(),
+      platform: os.platform(),
       release: os.release(),
+      arch: os.arch(),
+      cpus: os.cpus().length,
       totalMemory: `${Math.round(os.totalmem() / 1024 / 1024)}MB`,
       freeMemory: `${Math.round(os.freemem() / 1024 / 1024)}MB`,
-      cpus: os.cpus().length,
-      loadAverage: os.loadavg()
+      loadAverage: os.loadavg(),
+      uptime: `${Math.floor(os.uptime() / 3600)}h ${Math.floor((os.uptime() % 3600) / 60)}m`
     }
-  })
+  }),
+
+  crypto: () => {
+    try {
+      const crypto = require('crypto');
+      const hash = crypto.createHash('sha256').update('test').digest('hex');
+      const random = crypto.randomBytes(16).toString('hex');
+      return {
+        name: 'Crypto Module',
+        status: 'pass',
+        data: {
+          sha256: hash,
+          randomBytes: random,
+          ciphers: crypto.getCiphers().length,
+          hashes: crypto.getHashes().length
+        }
+      };
+    } catch (e) {
+      return {
+        name: 'Crypto Module',
+        status: 'fail',
+        error: e.message
+      };
+    }
+  }
 };
 
 // Run all tests
@@ -247,26 +275,26 @@ function generateHTML(results) {
     <p class="subtitle">Hostinger Hosting Diagnostics</p>
 
     <div class="summary">
-      <div class="summary-item pass">✅ ${passCount} Passed</div>
-      ${failCount > 0 ? `<div class="summary-item fail">❌ ${failCount} Failed</div>` : ''}
-      ${warnCount > 0 ? `<div class="summary-item warn">⚠️ ${warnCount} Warnings</div>` : ''}
+      <div class="summary-item pass">✅ \${passCount} Passed</div>
+      \${failCount > 0 ? \`<div class="summary-item fail">❌ \${failCount} Failed</div>\` : ''}
+      \${warnCount > 0 ? \`<div class="summary-item warn">⚠️ \${warnCount} Warnings</div>\` : ''}
     </div>
 
-    ${results.map(r => `
-    <div class="test ${r.status}">
-      <span class="test-status ${r.status}">${r.status.toUpperCase()}</span>
-      <div class="test-name">${r.name}</div>
-      ${r.error ? `<pre style="color: #fca5a5;">Error: ${r.error}</pre>` : ''}
-      ${r.note ? `<p style="color: #fcd34d; margin-bottom: 10px;">${r.note}</p>` : ''}
-      ${r.data ? `<pre>${JSON.stringify(r.data, null, 2)}</pre>` : ''}
+    \${results.map(r => \`
+    <div class="test \${r.status}">
+      <span class="test-status \${r.status}">\${r.status.toUpperCase()}</span>
+      <div class="test-name">\${r.name}</div>
+      \${r.error ? \`<pre style="color: #fca5a5;">Error: \${r.error}</pre>\` : ''}
+      \${r.note ? \`<p style="color: #fcd34d; margin-bottom: 10px;">\${r.note}</p>\` : ''}
+      \${r.data ? \`<pre>\${JSON.stringify(r.data, null, 2)}</pre>\` : ''}
     </div>
-    `).join('')}
+    \`).join('')}
 
     <div class="center">
       <button class="btn" onclick="location.reload()">🔄 Run Tests Again</button>
     </div>
 
-    <p class="timestamp">Generated: ${new Date().toISOString()}</p>
+    <p class="timestamp">Generated: \${new Date().toISOString()}</p>
   </div>
 </body>
 </html>`;
